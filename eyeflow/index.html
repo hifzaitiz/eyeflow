@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>EyeFlow &mdash; hands-free web interaction</title>
+<meta name="description" content="Operate a web page with head movement and deliberate blinks. A Human-Computer Interaction semester project about the 250 milliseconds that separate an accident from a decision." />
+<script>document.documentElement.classList.add("js")</script>
+<link rel="stylesheet" href="css/base.css" />
+<link rel="stylesheet" href="css/home.css" />
+</head>
+<body>
+
+<nav class="nav">
+  <div class="wrap">
+    <a class="mark" href="index.html"><i></i>EyeFlow</a>
+    <button class="nav-toggle" aria-label="Menu" aria-expanded="false">&#8801;</button>
+    <ul>
+      <li><a href="index.html" aria-current="page">Overview</a></li>
+      <li><a href="how-it-works.html">How it works</a></li>
+      <li><a href="recipe.html">Recipe reader</a></li>
+      <li><a href="lab.html">Test lab</a></li>
+      <li><a href="fitts.html">Measurement</a></li>
+    </ul>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap railed">
+    <div class="hero-copy">
+      <h1>The difference between an accident and a decision is <span class="q">250</span> milliseconds.</h1>
+
+      <p class="lead">
+        EyeFlow turns head movement into a pointer and a deliberate blink into
+        a click, so a web page can be used with no hands at all. The hard part
+        isn't tracking a face. It's knowing when someone meant it.
+      </p>
+
+      <p class="hero-note">
+        Everything runs in your browser. No video is recorded, and there is no
+        server for it to be sent to.
+      </p>
+    </div>
+
+    <div class="probe">
+      <div class="target" id="target" tabindex="0" role="button"
+           aria-label="Hold the pointer here for one second to select">
+        <span class="reg tl"></span><span class="reg tr"></span>
+        <span class="reg bl"></span><span class="reg br"></span>
+
+        <svg class="ring" viewBox="0 0 120 120" aria-hidden="true">
+          <circle class="track" cx="60" cy="60" r="46"></circle>
+          <circle class="fill" id="fill" cx="60" cy="60" r="46"></circle>
+        </svg>
+
+        <span class="hint" id="hint">rest the pointer here</span>
+      </div>
+
+      <div class="probe-read">
+        <div class="big"><span id="elapsed">0</span><u>ms</u></div>
+        <p class="cap" id="caption">
+          A selection needs one full second of held attention. Leave early and
+          nothing happens &mdash; which is the whole idea.
+        </p>
+
+        <div class="dur probe-bar" aria-hidden="true"><i id="probefill" style="width:0%"></i></div>
+        <div class="ruler" aria-hidden="true">
+          <span class="tick edge" style="left:0"><span>0</span></span>
+          <span class="tick" style="left:25%"><span>250</span></span>
+          <span class="tick" style="left:50%"><span>500</span></span>
+          <span class="tick" style="left:75%"><span>750</span></span>
+          <span class="tick" style="left:calc(100% - 1px)"><span style="transform:translateX(-100%)">1000 ms</span></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap railed">
+
+  <section class="block">
+    <h2>Three ways to lose the use of your hands.</h2>
+    <p class="lead">
+      Interfaces assume a free, steady hand. The assumption fails far more
+      often than its designers think, and not only for the people you'd expect.
+    </p>
+
+    <dl class="situations" data-rise>
+      <div class="sit">
+        <dt>Permanently</dt>
+        <dd>
+          ALS, spinal injury, cerebral palsy, severe arthritis. Assistive
+          hardware exists for this, and it is expensive enough that most people
+          who need it don't have it.
+        </dd>
+      </div>
+      <div class="sit">
+        <dt>For a few weeks</dt>
+        <dd>
+          A fractured wrist or a burn. Long enough to be genuinely disabling,
+          short enough that nobody buys equipment for it.
+        </dd>
+      </div>
+      <div class="sit">
+        <dt>For ten minutes</dt>
+        <dd>
+          Hands in bread dough, or gloves you can't contaminate. The case almost
+          nobody designs for, and <em>the one almost everybody lives through.</em>
+        </dd>
+      </div>
+    </dl>
+  </section>
+
+  <section class="block">
+    <span class="fig-no">Fig. 1</span>
+    <h2>Your eyes never stop. That's the problem.</h2>
+    <p class="lead">
+      Point with your head and the cursor goes where you look &mdash; but you're
+      always looking somewhere. A system that can't tell looking from choosing
+      fires constantly. Robert Jacob named this the Midas Touch problem in 1991,
+      and no amount of tracking accuracy solves it.
+    </p>
+
+    <p class="lead" style="margin-top:18px">
+      EyeFlow solves it with a clock. Measure how long the eyes stay shut, and
+      set the bar above an involuntary blink:
+    </p>
+
+    <div class="thresh" data-draw data-rise>
+      <div class="thresh-row">
+        <div class="k"><b>Involuntary blink</b>100&ndash;150 ms</div>
+        <div class="thresh-scale">
+          <div class="dur reject"><i style="width:12.5%"></i></div>
+          <span class="threshold" data-label="250 ms" style="left:25%"></span>
+        </div>
+      </div>
+
+      <div class="thresh-row">
+        <div class="k"><b>Deliberate blink</b>300&ndash;500 ms</div>
+        <div class="thresh-scale">
+          <div class="dur"><i style="width:33%"></i></div>
+          <span class="threshold" style="left:25%"></span>
+        </div>
+      </div>
+
+      <div class="thresh-row">
+        <div class="k"><b>Resting the eyes</b>over 900 ms</div>
+        <div class="thresh-scale">
+          <div class="dur reject"><i style="width:92%"></i></div>
+          <span class="threshold" style="left:25%"></span>
+        </div>
+      </div>
+
+      <div class="ruler" aria-hidden="true">
+        <span class="tick edge" style="left:0"><span>0</span></span>
+        <span class="tick" style="left:25%"><span>250</span></span>
+        <span class="tick" style="left:50%"><span>500</span></span>
+        <span class="tick" style="left:75%"><span>750</span></span>
+        <span class="tick" style="left:calc(100% - 1px)"><span style="transform:translateX(-100%)">1000 ms</span></span>
+      </div>
+
+      <p class="verdict">
+        <span><b>Below 250 ms</b> ignored, you blinked</span>
+        <span><b>250&ndash;900 ms</b> accepted, you chose</span>
+        <span><b>Above 900 ms</b> ignored, you're resting</span>
+      </p>
+    </div>
+  </section>
+
+  <section class="block">
+    <span class="fig-no">Fig. 2</span>
+    <h2>A head is a blunt instrument, so buy width instead.</h2>
+    <p class="lead">
+      Fitts's Law says acquisition time depends on how far a target is and how
+      wide it is. Head pointing lands within roughly 50 pixels of where you
+      meant, and no amount of filtering fixes that. Rather than chase precision,
+      EyeFlow pulls the cursor toward whatever is nearest &mdash; which raises
+      the width a target effectively has, without changing what's drawn.
+    </p>
+
+    <div class="widths" data-draw data-rise>
+      <div class="w-row">
+        <span class="lab">Drawn on screen</span>
+        <div class="w-bar"><i style="width:22%"></i></div>
+        <span class="num">40 px</span>
+      </div>
+      <div class="w-row">
+        <span class="lab">Pointing scatter</span>
+        <div class="w-bar"><i style="width:28%"></i></div>
+        <span class="num">&asymp;50 px</span>
+      </div>
+      <div class="w-row">
+        <span class="lab">With snapping</span>
+        <div class="w-bar"><i style="width:100%"></i></div>
+        <span class="num">&asymp;180 px</span>
+      </div>
+    </div>
+
+    <p class="hero-note" style="margin-top:22px;max-width:60ch">
+      Snapping also distorts the thing a Fitts's Law study measures, so the
+      measurement harness can switch it off and records the setting in every
+      row. Whether it actually helps is a question with an answer, not an
+      assumption.
+    </p>
+  </section>
+
+  <section class="block">
+    <h2>What's built.</h2>
+    <p class="lead">
+      Three pages, all running. A webcam and Chrome are the only requirements.
+    </p>
+
+    <div class="index" data-rise>
+      <a class="entry" href="recipe.html">
+        <h3>Recipe reader</h3>
+        <p>
+          Eight steps of chicken karahi with ingredient checkoff, per-step timers
+          and spoken instructions. Cook the whole thing without touching the
+          screen.
+        </p>
+        <span class="go">open</span>
+      </a>
+
+      <a class="entry" href="lab.html">
+        <h3>Test lab</h3>
+        <p>
+          Every design variable on a live slider: dwell time, blink threshold,
+          snap radius, pointer gain, and both smoothing parameters.
+        </p>
+        <span class="go">open</span>
+      </a>
+
+      <a class="entry" href="fitts.html">
+        <h3>Measurement</h3>
+        <p>
+          ISO 9241-411 reciprocal tapping across nine conditions. Reports
+          throughput, effective width and the regression fit, and exports every
+          trial as CSV.
+        </p>
+        <span class="go">open</span>
+      </a>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2>Built over one semester.</h2>
+    <div class="by">
+      <div>
+        <div class="n">Hifza Malook</div>
+        <div class="r">BCSF24M038</div>
+      </div>
+      <div>
+        <div class="n">Hareem Fatima</div>
+        <div class="r">BCSF24M045</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="close">
+    <h2>Calibration takes twenty seconds. Then put your hands down.</h2>
+    <div class="row">
+      <a class="cta" href="recipe.html">Start the recipe reader</a>
+      <a class="cta cta-quiet" href="how-it-works.html">Read the design notes</a>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <nav>
+      <a href="how-it-works.html">How it works</a>
+      <a href="recipe.html">Recipe reader</a>
+      <a href="lab.html">Test lab</a>
+      <a href="fitts.html">Measurement</a>
+    </nav>
+    <p class="sig">
+      Human-Computer Interaction, semester five<br />
+      Processing happens on your device
+    </p>
+  </div>
+</footer>
+
+<script type="module" src="js/site.js"></script>
+</body>
+</html>

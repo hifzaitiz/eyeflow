@@ -1,0 +1,488 @@
+/* ===================================================================
+   EyeFlow — design system
+
+   Concept: measured time.
+   The project's thesis is that duration separates an accident from an
+   intention. So durations are drawn to scale throughout: tick rulers,
+   threshold marks, bars whose length IS a number of milliseconds.
+   Nothing here is decorative chrome; every rule encodes a measurement.
+
+   Two themes:
+     :root        paper   — the documentation (light, drawing-sheet)
+     .instrument  screen  — the running apps (dark, panel)
+   =================================================================== */
+
+@import url("https://fonts.googleapis.com/css2?family=Recursive:CASL,CRSV,MONO,slnt,wght@0..1,0..1,0..1,-15..0,300..900&display=swap");
+
+:root {
+  /* Ground: a clean, slightly cool white rather than grey paper, so the
+     saturated colours below have something to sit against. */
+  --paper:   #f4f6fb;
+  --paper-2: #e8edf7;
+  --paper-3: #dae2f0;
+
+  /* Ink is a deep navy-black, not a neutral grey-black. It carries a
+     trace of the signal hue, which keeps the page from reading flat. */
+  --ink:     #080d1a;
+  --ink-2:   #39455f;
+  --ink-3:   #6c7a94;
+  --rule:    #c6d0e4;
+  --rule-2:  #9aa8c4;
+
+  /* Signal: a vivid electric blue. Used for anything live or measured. */
+  --sig:      #2b47ff;
+  --sig-ink:  #1a2fc4;
+  --sig-wash: #c9d2ff;
+  --sig-glow: rgba(43, 71, 255, 0.22);
+
+  /* Accepted / rejected, as real colours rather than greys. */
+  --ok:       #00a37a;
+  --ok-wash:  #c2f0e2;
+  --warn:     #e03a1c;
+  --warn-wash:#ffd8cf;
+
+  --bg:     var(--paper);
+  --fg:     var(--ink);
+  --fg-2:   var(--ink-2);
+  --fg-3:   var(--ink-3);
+  --line:   var(--rule);
+  --line-2: var(--rule-2);
+  --panel:  var(--paper-2);
+
+  --nav-fg: var(--ink-2);
+  --nav-fg-on: var(--ink);
+  --nav-bg: rgba(230, 234, 238, 0.88);
+
+  --f: "Recursive", ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+
+  --mono-on: "MONO" 1, "CASL" 0, "slnt" 0;
+  --mono-off: "MONO" 0, "CASL" 0, "slnt" 0;
+
+  --gut: clamp(18px, 4.4vw, 60px);
+  --rail: 58px;          /* width of the measurement rail on the left */
+  --nav-h: 62px;
+
+  --ease: cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+
+.instrument {
+  --bg:     #070b16;
+  --fg:     #eaeefb;
+  --fg-2:   #9fadc9;
+  --fg-3:   #6b7a99;
+  --line:   #1e2740;
+  --line-2: #2f3c5c;
+  --panel:  #0e1526;
+  --sig:      #6f8bff;
+  --sig-ink:  #a8baff;
+  --sig-wash: #1b2650;
+  --sig-glow: rgba(111, 139, 255, 0.3);
+  --ok:       #2fd4a7;
+  --ok-wash:  #0f3b32;
+  --warn:     #ff6a4d;
+  --warn-wash:#3d1710;
+  --nav-fg: #8d9bbb;
+  --nav-fg-on: #eaeefb;
+  --nav-bg: rgba(7, 11, 22, 0.92);
+}
+
+/* ------------------------------------------------------------ reset -- */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  overflow-x: clip;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--f);
+  font-variation-settings: var(--mono-off);
+  font-size: clamp(0.95rem, 0.42vw + 0.86rem, 1.06rem);
+  line-height: 1.58;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4 { margin: 0; font-weight: 600; line-height: 1.08; letter-spacing: -0.022em; }
+p { margin: 0; }
+a { color: inherit; text-decoration: none; }
+img, svg { display: block; max-width: 100%; }
+button { font: inherit; color: inherit; }
+ul { margin: 0; padding: 0; list-style: none; }
+
+::selection { background: var(--sig); color: #fff; }
+
+:focus-visible {
+  outline: 2px solid var(--sig);
+  outline-offset: 3px;
+}
+
+/* ---------------------------------------------------------- type ---- */
+
+.mono {
+  font-variation-settings: var(--mono-on);
+  font-size: 0.78em;
+  letter-spacing: 0.01em;
+}
+
+/* A measurement: number and unit, set as one typographic object. */
+.val {
+  font-variation-settings: var(--mono-on);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+.val u { text-decoration: none; opacity: 0.55; font-size: 0.72em; margin-left: 0.15em; }
+
+.lead {
+  font-size: clamp(1.05rem, 0.7vw + 0.9rem, 1.3rem);
+  line-height: 1.52;
+  color: var(--fg-2);
+  max-width: 54ch;
+}
+
+/* ---------------------------------------------------------- shell --- */
+
+.wrap {
+  width: min(1180px, 100%);
+  margin-inline: auto;
+  padding-inline: var(--gut);
+}
+
+/* The measurement rail: a ruled margin that runs the length of the page,
+   the way a drawing sheet is edged. It carries section marks. */
+.railed { position: relative; padding-left: var(--rail); }
+.railed::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--line);
+}
+@media (max-width: 760px) {
+  :root { --rail: 0px; }
+  .railed::before { display: none; }
+  /* With the rail gone, .railed's padding-left would otherwise cancel
+     the page gutter it overrides and put text against the screen edge. */
+  .wrap.railed { padding-left: var(--gut); }
+}
+
+/* ------------------------------------------------------------ nav --- */
+
+.nav {
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: var(--nav-h);
+  display: flex;
+  align-items: center;
+  z-index: 900;
+  background: rgba(8, 13, 26, 0.86);
+  backdrop-filter: blur(14px) saturate(140%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  --nav-fg: #93a2c4;
+  --nav-fg-on: #ffffff;
+}
+.instrument .nav { background: rgba(7, 11, 22, 0.92); }
+.nav .wrap { display: flex; align-items: center; gap: 14px; width: 100%; }
+
+.mark {
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
+  font-size: 1.02rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--nav-fg-on);
+  flex: none;
+}
+.mark i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 2px solid #6f8bff;
+  box-shadow: 0 0 10px rgba(111, 139, 255, 0.8);
+  margin-right: 7px;
+  align-self: center;
+}
+
+.nav ul { display: flex; gap: 2px; margin-left: auto; align-items: center; }
+.nav ul a {
+  display: block;
+  padding: 7px 11px;
+  font-size: 0.86rem;
+  color: var(--nav-fg);
+  border-bottom: 2px solid transparent;
+  transition: color 0.18s, border-color 0.18s;
+}
+.nav ul a:hover { color: var(--nav-fg-on); }
+.nav ul a[aria-current] { color: var(--nav-fg-on); border-bottom-color: var(--sig); }
+
+.nav-toggle {
+  display: none;
+  margin-left: auto;
+  width: 38px; height: 34px;
+  background: none;
+  border: 1px solid var(--line-2);
+  color: var(--nav-fg-on);
+  cursor: pointer;
+}
+
+@media (max-width: 800px) {
+  .nav ul {
+    position: fixed;
+    inset: var(--nav-h) 0 auto 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    background: var(--bg);
+    border-bottom: 1px solid var(--line);
+    padding: 6px var(--gut) 14px;
+    display: none;
+  }
+  .nav ul.open { display: flex; }
+  .nav ul a { padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .nav ul a[aria-current] { border-bottom-color: var(--sig); }
+  .nav-toggle { display: block; }
+}
+
+/* ---------------------------------------------------------- action -- */
+
+.cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 20px;
+  border: 1px solid var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 0.92rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  transition: background 0.18s, color 0.18s, border-color 0.18s;
+}
+.cta:hover {
+  background: var(--sig);
+  border-color: var(--sig);
+  color: #fff;
+  box-shadow: 0 8px 24px var(--sig-glow);
+  transform: translateY(-2px);
+}
+
+.cta-quiet {
+  background: none;
+  color: var(--fg);
+  border-color: var(--line-2);
+}
+.cta-quiet:hover { background: none; color: var(--sig); border-color: var(--sig); }
+
+.instrument .cta { border-color: var(--fg); background: var(--fg); color: var(--bg); }
+.instrument .cta:hover { background: var(--sig); border-color: var(--sig); color: #0d1217; }
+
+/* A duration printed on a control, drawn as part of it. */
+.cta .ms {
+  font-variation-settings: var(--mono-on);
+  font-size: 0.72rem;
+  opacity: 0.6;
+  padding-left: 12px;
+  border-left: 1px solid currentColor;
+}
+
+/* ------------------------------------------------- the time ruler ---- */
+
+/* The recurring device. A horizontal scale with real tick marks; bars
+   drawn on it are literally as long as the duration they describe. */
+
+.ruler {
+  --span: 1200;                 /* milliseconds the full width represents */
+  position: relative;
+  height: 34px;
+  border-top: 1px solid var(--line-2);
+  background-image: repeating-linear-gradient(
+    to right,
+    var(--line) 0 1px,
+    transparent 1px calc(100% / 12)
+  );
+  background-size: 100% 7px;
+  background-repeat: no-repeat;
+  background-position: 0 0;
+}
+.ruler .tick {
+  position: absolute;
+  top: 0;
+  width: 1px;
+  height: 13px;
+  background: var(--line-2);
+}
+.ruler .tick span {
+  position: absolute;
+  top: 16px;
+  left: 0;
+  transform: translateX(-50%);
+  font-variation-settings: var(--mono-on);
+  font-size: 10px;
+  color: var(--fg-3);
+  white-space: nowrap;
+}
+.ruler .tick.edge span { transform: none; }
+
+/* a span of time, as a bar on the scale */
+.dur {
+  position: relative;
+  height: 14px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-right: none;
+}
+.dur i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: linear-gradient(90deg, var(--sig-wash), var(--sig));
+  border-right: 3px solid var(--sig);
+}
+.dur.reject i { background: var(--warn-wash); border-right-color: var(--warn); }
+.dur.reject i::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    -45deg, var(--warn) 0 1px, transparent 1px 6px
+  );
+  opacity: 0.45;
+}
+
+/* the 250 ms threshold line, drawn wherever a scale appears */
+.threshold {
+  position: absolute;
+  top: -6px;
+  bottom: -6px;
+  width: 1px;
+  background: var(--ink);
+}
+.instrument .threshold { background: var(--fg); }
+.threshold::after {
+  content: attr(data-label);
+  position: absolute;
+  top: -17px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-variation-settings: var(--mono-on);
+  font-size: 10px;
+  white-space: nowrap;
+  color: var(--fg);
+}
+
+/* --------------------------------------------------------- footer --- */
+
+.foot {
+  border-top: 1px solid var(--line-2);
+  margin-top: clamp(60px, 9vw, 120px);
+  padding: 34px 0 44px;
+}
+.foot .wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 26px 48px;
+  align-items: baseline;
+}
+.foot nav { display: flex; gap: 20px; flex-wrap: wrap; }
+.foot a { color: var(--fg-2); font-size: 0.88rem; }
+.foot a:hover { color: var(--sig); }
+.foot .sig {
+  margin-left: auto;
+  font-variation-settings: var(--mono-on);
+  font-size: 0.72rem;
+  color: var(--fg-3);
+  text-align: right;
+  line-height: 1.7;
+}
+
+/* ------------------------------------------------------- a11y ------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* ===================================================================
+   Compatibility layer for the three application stylesheets.
+
+   app.css, recipe.css and fitts.css were written against an earlier
+   palette (navy / copper). Rather than rewrite three working app
+   stylesheets, their variable names are re-pointed at the current
+   system here, so the running apps inherit the same signal colour and
+   the same rules as the documentation pages.
+   =================================================================== */
+
+.instrument {
+  --ink:       #0d1217;   /* the ground, on these pages */
+  --text:      #e8edf2;
+  --muted:     #9fb0bd;
+  --surface:   #121a23;
+  --surface-2: #19232e;
+  --panel-2:   #19232e;
+
+  --navy:      #152238;
+  --navy-2:    #1f3356;
+
+  /* the single signal, wherever the apps asked for an accent */
+  --copper:    var(--sig);
+  --copper-lt: var(--sig-ink);
+  --blue:      var(--sig);
+  /* --ok and --warn are the new palette's own names, so they are NOT
+     redefined here: hardcoding duller values at this point silently
+     overrode the .instrument palette above and left every status light
+     and timer on the app pages muddier than the rest of the site.
+     Only --bad, which the older app stylesheets ask for by that name,
+     needs a mapping, and it tracks the palette. */
+  --bad:       var(--warn);
+
+  --sans: var(--f);
+  --mono: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, monospace;
+}
+
+
+/* ===================================================================
+   Motion
+
+   The page's whole argument is that duration is visible, so the things
+   that *are* durations draw themselves to length when they come into
+   view. Nothing here is decorative: a bar growing to 12% of the scale
+   is the measurement being taken in front of you.
+   =================================================================== */
+
+.js [data-draw] i { width: 0 !important; }
+.js [data-draw].drawn i {
+  width: var(--to) !important;
+  transition: width 0.9s cubic-bezier(0.22, 0.9, 0.3, 1);
+}
+
+/* figures and blocks arrive once, from slightly below */
+.js [data-rise] {
+  opacity: 0;
+  transform: translateY(14px);
+}
+.js [data-rise].risen {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.6s var(--ease), transform 0.6s var(--ease);
+}
+
+/* the threshold line sweeps down once its figure is in view */
+.js .threshold { transform: scaleY(0); transform-origin: top; }
+.js .drawn .threshold,
+.js .thresh.risen .threshold {
+  transform: scaleY(1);
+  transition: transform 0.5s var(--ease) 0.25s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .js [data-draw] i { width: var(--to) !important; transition: none !important; }
+  .js [data-rise] { opacity: 1 !important; transform: none !important; }
+  .js .threshold { transform: none !important; }
+}

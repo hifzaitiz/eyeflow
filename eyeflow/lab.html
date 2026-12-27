@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Test Lab — EyeFlow</title>
+<script>document.documentElement.classList.add("js")</script>
+<link rel="stylesheet" href="css/base.css" />
+<link rel="stylesheet" href="css/eyeflow.css" />
+<link rel="stylesheet" href="css/app.css" />
+<link rel="stylesheet" href="css/instrument.css" />
+</head>
+<body class="instrument">
+
+<!-- ============================ 1. INTRO ============================ -->
+<section id="screen-intro" class="screen is-active">
+  <nav class="nav">
+    <div class="wrap">
+      <a class="mark" href="index.html"><i></i>EyeFlow</a>
+      <button class="nav-toggle" aria-label="Menu" aria-expanded="false">&#8801;</button>
+      <ul>
+        <li><a href="index.html">Overview</a></li>
+        <li><a href="how-it-works.html">How it works</a></li>
+        <li><a href="recipe.html">Recipe reader</a></li>
+        <li><a href="lab.html">Test lab</a></li>
+        <li><a href="fitts.html">Measurement</a></li>
+      </ul>
+    </div>
+  </nav>
+
+
+  <h1 class="brand">EyeFlow</h1>
+  <p class="brand-sub">Control this page with your head and your eyes. Nothing else.</p>
+
+  <div class="privacy">
+    <b>Your camera never leaves this device.</b><br />
+    Face tracking runs inside your browser using WebAssembly. No video frame is
+    recorded, saved, or sent to any server — there is no server. Close the tab
+    and nothing remains.
+  </div>
+
+  <button id="btn-start" class="btn copper">Enable camera and begin</button>
+  <div id="intro-status" class="status-line"></div>
+  <p class="hint" style="margin-top:22px"><a href="recipe.html">Open the recipe reader instead</a></p>
+  <p class="hint">Sit about an arm's length away, with light on your face — not behind you.</p>
+</section>
+
+<!-- ============================= 3. APP ============================= -->
+<section id="screen-app" class="screen">
+
+  <header class="topbar">
+    <div class="logo">Eye<span>Flow</span></div>
+
+    <div class="chip"><span class="dot" id="led-face"></span><span id="txt-face">no face</span></div>
+    <div class="chip"><span id="txt-fps">0</span> fps</div>
+
+    <div class="spacer"></div>
+
+    <div class="seg" id="mode-switch">
+      <button data-mode="dwell" class="on" data-ef-ignore>Dwell</button>
+      <button data-mode="blink" data-ef-ignore>Blink</button>
+    </div>
+
+    <button class="btn alt" id="btn-recalib" data-ef-ignore style="padding:8px 14px;font-size:12.5px">
+      Recalibrate
+    </button>
+    <button class="btn alt" id="btn-pause" data-ef-ignore style="padding:8px 14px;font-size:12.5px">
+      Pause
+    </button>
+    <a class="btn alt exit" href="index.html" data-ef-ignore
+       style="padding:8px 14px;font-size:12.5px"
+       title="Leave the lab and release the camera">Exit</a>
+  </header>
+
+  <div class="workspace">
+
+    <!-- ---------------- tuning panel ---------------- -->
+    <aside class="panel">
+      <h3>Selection</h3>
+
+      <div class="field">
+        <label>Dwell time <b><span id="v-dwell">1000</span> ms</b></label>
+        <input type="range" id="s-dwell" min="400" max="2000" step="50" value="1000" data-ef-ignore />
+      </div>
+
+      <div class="field">
+        <label>Blink threshold <b><span id="v-blink">250</span> ms</b></label>
+        <input type="range" id="s-blink" min="120" max="500" step="10" value="250" data-ef-ignore />
+      </div>
+
+      <h3>Pointing</h3>
+
+      <div class="field">
+        <label>Snap radius <b><span id="v-snap">90</span> px</b></label>
+        <input type="range" id="s-snap" min="0" max="180" step="5" value="90" data-ef-ignore />
+      </div>
+
+      <div class="field">
+        <label>Gain curve <b><span id="v-gain">1.60</span></b></label>
+        <input type="range" id="s-gain" min="1" max="3" step="0.05" value="1.6" data-ef-ignore />
+      </div>
+
+      <h3>Smoothing (One-Euro)</h3>
+
+      <div class="field">
+        <label>Min cutoff <b><span id="v-mc">1.00</span></b></label>
+        <input type="range" id="s-mc" min="0.1" max="4" step="0.05" value="1" data-ef-ignore />
+      </div>
+
+      <div class="field">
+        <label>Beta <b><span id="v-beta">0.012</span></b></label>
+        <input type="range" id="s-beta" min="0" max="0.05" step="0.001" value="0.012" data-ef-ignore />
+      </div>
+
+      <h3>Live signal</h3>
+      <div class="readout">
+        <span>Yaw</span><b id="r-yaw">0.00</b>
+        <span>Pitch</span><b id="r-pitch">0.00</b>
+        <span>EAR</span><b id="r-ear">0.00</b>
+        <span>Blink threshold</span><b id="r-thr">0.00</b>
+        <span>Rejected blinks</span><b id="r-rej">0</b>
+      </div>
+
+      <div class="cam"><video id="video" playsinline muted></video></div>
+    </aside>
+
+    <!-- ---------------- playground ---------------- -->
+    <main class="stage">
+      <div class="stage-head">
+        <h2>Target practice</h2>
+        <p>Hit the highlighted tile. Nothing here needs your hands.</p>
+      </div>
+
+      <div class="grid" id="grid"></div>
+
+      <div class="scorebar">
+        <div class="score"><div class="n" id="sc-hits">0</div><div class="l">Hits</div></div>
+        <div class="score"><div class="n" id="sc-miss">0</div><div class="l">Misses</div></div>
+        <div class="score"><div class="n" id="sc-time">—</div><div class="l">Avg. time</div></div>
+        <div class="score"><div class="n" id="sc-cancel">0</div><div class="l">Dwells cancelled</div></div>
+      </div>
+    </main>
+
+  </div>
+</section>
+
+<div class="toast" id="toast"></div>
+
+<script type="module" src="js/site.js"></script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

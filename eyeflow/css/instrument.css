@@ -1,0 +1,447 @@
+/* ===================================================================
+   instrument.css
+
+   Loaded last on the three application pages. The apps themselves work
+   and are not being rewritten; this pulls their surface into the same
+   system as the documentation pages: square corners, one signal colour,
+   no gradients or glows, Recursive throughout, and real rules instead
+   of shadows.
+   =================================================================== */
+
+/* flat ground, no coloured wash */
+body::before { display: none !important; }
+
+/* ---- type ---------------------------------------------------------- */
+
+.instrument h1, .instrument h2, .instrument h3,
+.instrument .title, .instrument .card h1, .instrument #gate h1 {
+  font-family: var(--f);
+  font-variation-settings: var(--mono-off);
+}
+
+#gate h1, #setup .card h1, #screen-intro h1 {
+  font-weight: 650;
+  letter-spacing: -0.04em;
+}
+#gate h1 { font-size: clamp(2.2rem, 5vw, 3.4rem); }
+#gate h1 span { color: var(--sig); }
+
+/* small uppercase labels were the old house style; keep them legible
+   but stop them shouting */
+.instrument .bar .title small,
+.instrument .f label {
+  text-transform: none;
+  letter-spacing: 0.01em;
+  font-variation-settings: var(--mono-on);
+  font-size: 11px;
+}
+
+/* ---- surfaces: square, ruled ---------------------------------------- */
+
+.instrument .note,
+.instrument .card,
+.instrument .plan,
+.instrument .warn,
+.instrument .chip,
+.instrument .panel,
+.instrument .f input[type="text"],
+.instrument .f input[type="number"],
+.instrument .f select,
+.instrument .big-btn,
+.instrument .go,
+.instrument .seg,
+.instrument .seg button,
+.instrument .results,
+.instrument table {
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+.instrument .note { border-left-width: 2px; }
+.instrument .warn { background: #2a1a16; border-color: #6b3528; border-left-color: var(--bad); }
+
+/* ---- actions: ink-filled, square, signal on hover ------------------- */
+
+.instrument .big-btn,
+.instrument .go {
+  background: var(--text);
+  border: 1px solid var(--text);
+  color: var(--bg);
+  font-family: var(--f);
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  transition: background 0.16s, border-color 0.16s, color 0.16s;
+}
+.instrument .big-btn:hover,
+.instrument .go:hover {
+  background: var(--sig);
+  border-color: var(--sig);
+  color: #fff;
+}
+.instrument .go.ghost {
+  background: none;
+  border-color: var(--line-2);
+  color: var(--text);
+}
+.instrument .go.ghost:hover { background: none; border-color: var(--sig); color: var(--sig); }
+
+/* ---- progress and meters: flat fills, no glow ----------------------- */
+
+.instrument .progress i.now { box-shadow: none; background: var(--sig); }
+.instrument .dot.ok, .instrument .chip .led.ok { box-shadow: none; }
+
+/* ---- keep genuinely round things round ------------------------------ */
+
+.instrument .led,
+.instrument .dot,
+.instrument .chip .led { border-radius: 50% !important; }
+
+/* ---- the big hands-free targets ------------------------------------ */
+
+/* These are deliberately large because head pointing is coarse. What
+   changes here is only their finish: square, ruled, and using the one
+   signal colour for "this is the main action" and for pointer feedback. */
+
+.instrument .act,
+.instrument .ing,
+.instrument .tile {
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+.instrument .act.primary {
+  background: var(--sig-wash);
+  border-color: var(--sig);
+}
+.instrument .act.primary,
+.instrument .act.primary small { color: var(--text); }
+
+.instrument .ing .box { border-radius: 0 !important; }
+
+/* pointer feedback: a rule and a wash, not a lift and a shadow */
+.instrument .ef-hover {
+  border-color: var(--sig) !important;
+  background: var(--sig-wash) !important;
+  transform: none !important;
+  box-shadow: inset 0 0 0 1px var(--sig) !important;
+}
+.instrument .ef-fired {
+  background: var(--sig) !important;
+  border-color: var(--sig) !important;
+  color: #fff !important;
+  transform: none !important;
+}
+
+/* ---- stop the tracked-out uppercase labels ------------------------- */
+
+.instrument .step-no,
+.instrument .eyebrow,
+.instrument .sec-label,
+.instrument .panel h4,
+.instrument .drawer h3,
+.instrument .results h3,
+.instrument .block-label {
+  text-transform: none !important;
+  letter-spacing: 0.01em !important;
+  font-variation-settings: var(--mono-on);
+  color: var(--fg-3);
+}
+
+/* ---- small controls and status chips -------------------------------- */
+
+.instrument .mini,
+.instrument .chip,
+.instrument .pill,
+.instrument .tag {
+  border-radius: 0 !important;
+  font-family: var(--f);
+  font-variation-settings: var(--mono-on);
+  font-size: 11.5px;
+  letter-spacing: 0.01em;
+}
+.instrument .mini:hover { border-color: var(--sig); color: var(--sig); }
+
+/* ---- clear the fixed navigation on the entry screens ---------------- */
+
+#gate, #setup, #screen-intro {
+  padding-top: calc(var(--nav-h) + 24px);
+  padding-bottom: 32px;
+}
+
+/* native controls in the signal colour */
+.instrument input[type="checkbox"],
+.instrument input[type="range"] { accent-color: var(--sig); }
+
+/* ---- test lab: brand lockup and buttons ----------------------------- */
+
+.instrument .brand {
+  background: none;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  color: var(--text);
+  font-size: clamp(2.4rem, 5.4vw, 3.6rem);
+  font-weight: 650;
+  letter-spacing: -0.045em;
+}
+.instrument .brand span { color: var(--sig); }
+
+.instrument .privacy { border-radius: 0 !important; border-left-width: 2px; }
+
+.instrument .btn {
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: var(--text);
+  border: 1px solid var(--text);
+  color: var(--bg);
+  font-family: var(--f);
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  transition: background 0.16s, border-color 0.16s, color 0.16s;
+}
+.instrument .btn:hover { background: var(--sig); border-color: var(--sig); color: #fff; transform: none; }
+.instrument .btn:active { transform: none; }
+.instrument .btn.alt {
+  background: none;
+  border-color: var(--line-2);
+  color: var(--text);
+}
+.instrument .btn.alt:hover { background: none; border-color: var(--sig); color: var(--sig); }
+
+/* .copper was the old primary; it stays the primary, in the new colour */
+.instrument .btn.copper {
+  background: var(--text);
+  border-color: var(--text);
+  color: var(--bg);
+}
+.instrument .btn.copper:hover { background: var(--sig); border-color: var(--sig); color: #fff; }
+
+/* the escape link under the entry screens */
+.instrument .alt-link, .instrument .hint a, .instrument .back a { color: var(--fg-2); }
+.instrument .alt-link:hover, .instrument .hint a:hover, .instrument .back a:hover { color: var(--sig); }
+
+/* ---- measurement results: squared panels, labels that don't shout --- */
+
+.instrument .kpi,
+.instrument .plot-box,
+.instrument .table-box,
+.instrument .scroll { border-radius: 0 !important; }
+
+.instrument .kpi .n { font-weight: 650; letter-spacing: -0.035em; }
+.instrument .kpi .l,
+.instrument .plot-box h3,
+.instrument .table-box h3,
+.instrument th {
+  text-transform: none !important;
+  letter-spacing: 0.01em !important;
+  font-variation-settings: var(--mono-on);
+}
+.instrument .plot-box h3,
+.instrument .table-box h3 { color: var(--fg-2); font-size: 11.5px; }
+.instrument .kpi .l { font-size: 11px; }
+.instrument .pt { fill: var(--sig); }
+.instrument .fit { stroke: var(--sig); }
+
+/* ---- test lab: target tile and panel labels ------------------------- */
+
+/* The highlighted target is the one thing an observer watches, so it
+   gets the signal colour and a solid rule rather than a warm glow. */
+.instrument .tile.target {
+  border-color: var(--sig) !important;
+  background: var(--sig-wash) !important;
+  box-shadow: inset 0 0 0 1px var(--sig) !important;
+}
+.instrument .tile.target,
+.instrument .tile.target small { color: var(--text); }
+
+.instrument .panel h3,
+.instrument .score .l {
+  text-transform: none !important;
+  letter-spacing: 0.01em !important;
+  font-variation-settings: var(--mono-on);
+  font-weight: 500;
+}
+.instrument .panel h3 { color: var(--fg-2); font-size: 11.5px; }
+.instrument .score .l { font-size: 11px; }
+.instrument .score .n { font-weight: 650; letter-spacing: -0.035em; }
+
+/* ===================================================================
+   Colour and life.
+
+   The first pass pulled the apps into one flat system and went too
+   far: every surface landed in the same four greys, and nothing on
+   the screen moved except the cursor. The apps are instruments, but
+   an instrument still has a live needle. What follows puts the signal
+   colour where the eye needs it and adds motion only where motion
+   reports something — a step turning, a target arming, a timer
+   running out.
+   =================================================================== */
+
+/* ---- the primary action is filled, not outlined -------------------- */
+
+/* Dark ink on the bright blue, not white: at this lightness white text
+   would fall under 3:1 and the main action has to be the most legible
+   thing on the screen. */
+.instrument .act.primary {
+  background: var(--sig);
+  border-color: var(--sig);
+  color: var(--bg);
+}
+.instrument .act.primary small { color: rgba(7, 11, 22, 0.66); }
+.instrument .act.primary.ef-hover {
+  background: var(--sig-ink) !important;
+  border-color: var(--sig-ink) !important;
+  color: var(--bg) !important;
+  box-shadow: inset 0 0 0 2px var(--bg) !important;
+}
+
+/* secondary actions keep a visible edge instead of dissolving */
+.instrument .act {
+  background: var(--panel);
+  border-color: var(--line-2);
+  transition: background 0.16s, border-color 0.16s, color 0.16s;
+}
+.instrument .act:disabled { opacity: 0.42; }
+
+/* ---- step counter and progress carry the colour -------------------- */
+
+.instrument .step-no {
+  color: var(--sig-ink) !important;
+  font-weight: 600;
+}
+.instrument .progress i { transition: background 0.35s var(--ease), box-shadow 0.35s; }
+.instrument .progress i.done { background: var(--sig-ink); }
+.instrument .progress i.now {
+  background: var(--sig) !important;
+  box-shadow: 0 0 12px rgba(111, 139, 255, 0.55) !important;
+}
+
+/* The step block gets a left edge to read from. It fades out rather
+   than running to the floor, so it marks the text and not the gap
+   under it. */
+.instrument .scrollable { position: relative; padding-left: 22px; }
+.instrument .scrollable::before {
+  content: "";
+  position: absolute;
+  left: 0; top: 2px; bottom: 0;
+  width: 2px;
+  background: linear-gradient(var(--sig), rgba(111, 139, 255, 0) 72%);
+}
+
+/* ---- a step turning is a change worth showing ----------------------- */
+
+@keyframes turn {
+  from { opacity: 0; transform: translateX(14px); }
+  to   { opacity: 1; transform: none; }
+}
+.instrument .scrollable.turned .step-no  { animation: turn 0.32s var(--ease) both; }
+.instrument .scrollable.turned .step-text { animation: turn 0.42s var(--ease) 0.04s both; }
+.instrument .scrollable.turned .step-note { animation: turn 0.42s var(--ease) 0.09s both; }
+
+/* ---- status: a face light and a timer that read across a kitchen ---- */
+
+.instrument .chip .led { background: var(--warn); }
+.instrument .chip .led.ok {
+  background: var(--ok) !important;
+  box-shadow: 0 0 9px var(--ok) !important;
+}
+.instrument .chip.timer {
+  color: var(--warn);
+  border-color: var(--warn);
+  background: var(--warn-wash);
+}
+.instrument .chip.timer.done { animation: pulse 0.8s steps(1) infinite alternate; }
+@keyframes pulse {
+  from { background: var(--warn-wash); }
+  to   { background: var(--warn); color: #fff; }
+}
+
+/* ---- ingredients: a tick is a real yes ------------------------------ */
+
+.instrument .ing.checked .box { background: var(--ok) !important; border-color: var(--ok) !important; }
+.instrument .ing.checked .box::after { border-color: var(--bg) !important; }
+.instrument .drawer h3 { color: var(--sig-ink) !important; }
+
+/* ---- lab and measurement: the live numbers are the colour ----------- */
+
+.instrument .score .n,
+.instrument .kpi .n { color: var(--text); }
+/* The headline result is the one number an examiner looks for. */
+.instrument .kpi:first-child .n { color: var(--sig-ink); }
+
+.instrument .tile.target {
+  background: var(--sig) !important;
+  border-color: var(--sig) !important;
+  box-shadow: 0 0 22px rgba(111, 139, 255, 0.35) !important;
+}
+.instrument .tile.target,
+.instrument .tile.target small { color: var(--bg) !important; }
+.instrument .tile.target small { opacity: 0.72; }
+
+/* ---- the gate screens get their headline colour back ---------------- */
+
+#gate h1 span, #setup .card h1 span, .instrument .brand span {
+  color: var(--sig);
+}
+.instrument .note { border-left-color: var(--ok) !important; }
+.instrument .toast { border-left-color: var(--sig) !important; }
+
+/* ---- what is coming next ------------------------------------------- */
+
+.instrument .upnext {
+  margin-left: 22px;
+  padding: 16px 0 22px;
+  border-top: 1px solid var(--line);
+  color: var(--fg-3);
+  font-size: 14px;
+  line-height: 1.55;
+  max-width: 34em;
+}
+.instrument .upnext b {
+  display: block;
+  font-weight: 600;
+  font-size: 11.5px;
+  font-variation-settings: var(--mono-on);
+  color: var(--fg-2);
+  margin-bottom: 5px;
+}
+.instrument .upnext:empty { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .instrument .scrollable.turned .step-no,
+  .instrument .scrollable.turned .step-text,
+  .instrument .scrollable.turned .step-note { animation: none; }
+  .instrument .chip.timer.done { animation: none; background: var(--warn); color: #fff; }
+}
+
+/* ---- leaving ------------------------------------------------------- */
+
+/* Exit is a real anchor rather than a scripted button: it can be opened
+   in a new tab, it survives a JS error, and navigating away is what
+   actually releases the webcam — no teardown code to get wrong.
+   Like the rest of the header it is data-ef-ignore, so the head pointer
+   cannot land on it. The four large controls are the hands-free
+   surface; this row is the operator's console. */
+
+.instrument a.mini,
+.instrument a.btn {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+/* Quieter than the mode controls, but still findable in a hurry —
+   .btn.alt would otherwise force it to full-strength white in the lab
+   and leave the two headers inconsistent. */
+.instrument .mini.exit,
+.instrument .btn.alt.exit { color: var(--fg-2); }
+
+/* It ends the session, so it answers in the warning colour on approach
+   rather than the signal blue every other control uses. */
+.instrument .mini.exit:hover,
+.instrument .btn.alt.exit:hover,
+.instrument .mini.exit:focus-visible,
+.instrument .btn.alt.exit:focus-visible {
+  background: var(--warn-wash);
+  border-color: var(--warn);
+  color: var(--warn);
+}

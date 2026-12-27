@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>EyeFlow — Fitts's Law Harness</title>
+<script>document.documentElement.classList.add("js")</script>
+<link rel="stylesheet" href="css/base.css" />
+<link rel="stylesheet" href="css/eyeflow.css" />
+<link rel="stylesheet" href="css/fitts.css" />
+<link rel="stylesheet" href="css/instrument.css" />
+</head>
+<body class="instrument">
+
+<!-- ============================== SETUP ============================= -->
+<section id="setup" class="screen is-active">
+  <nav class="nav">
+    <div class="wrap">
+      <a class="mark" href="index.html"><i></i>EyeFlow</a>
+      <button class="nav-toggle" aria-label="Menu" aria-expanded="false">&#8801;</button>
+      <ul>
+        <li><a href="index.html">Overview</a></li>
+        <li><a href="how-it-works.html">How it works</a></li>
+        <li><a href="recipe.html">Recipe reader</a></li>
+        <li><a href="lab.html">Test lab</a></li>
+        <li><a href="fitts.html">Measurement</a></li>
+      </ul>
+    </div>
+  </nav>
+
+
+  <div class="card">
+    <h1>Fitts's Law Harness</h1>
+    <p class="lede">
+      ISO 9241-411 reciprocal tapping. Nine conditions, randomised order.
+      Movement time, error rate, effective width and throughput are logged
+      per trial and exported as CSV.
+    </p>
+
+    <div class="row">
+      <div class="f">
+        <label for="pid">Participant ID</label>
+        <input id="pid" type="text" placeholder="P01" value="P01" />
+      </div>
+      <div class="f">
+        <label for="method">Input method</label>
+        <select id="method">
+          <option value="dwell">A — Dwell to click</option>
+          <option value="blink">B — Blink to click</option>
+          <option value="mouse">C — Mouse (baseline)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="f">
+        <label for="trials">Trials per condition</label>
+        <input id="trials" type="number" min="5" max="25" value="11" />
+      </div>
+      <div class="f">
+        <label for="snap">Magnetic snapping</label>
+        <select id="snap">
+          <option value="on">On (120px) — the design under test</option>
+          <option value="off">Off — unaided pointing</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="f">
+      <label>
+        <input type="checkbox" id="practice" checked />
+        Run one practice condition first (not logged)
+      </label>
+    </div>
+
+    <div class="plan" id="plan"></div>
+    <div class="warn" id="warn"></div>
+
+    <button class="go" id="btn-go">Start session</button>
+    <div class="status" id="setup-status"></div>
+
+    <div class="links">
+      <a href="lab.html">Test lab</a> ·
+      <a href="recipe.html">Recipe reader</a> ·
+      <a href="#" id="btn-recover">Recover last session</a>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== TASK ============================== -->
+<section id="task" class="screen">
+  <header class="hud">
+    <span class="tag" id="hud-block">Block 1 of 9</span>
+    <span class="tag" id="hud-trial">Trial 0 of 11</span>
+    <span class="tag" id="hud-cond">A 400 · W 70</span>
+    <span class="sp"></span>
+    <span class="tag" id="hud-err">0 errors</span>
+    <span class="tag"><span class="led" id="hud-led"></span><span id="hud-face">—</span></span>
+    <button class="mini" id="btn-abort" data-ef-ignore>Abort (Esc)</button>
+  </header>
+
+  <div class="arena" id="arena"></div>
+
+  <div class="between" id="between">
+    <div class="between-card">
+      <h2 id="between-title">Block complete</h2>
+      <p id="between-sub">Rest for a moment. Keep your head comfortable.</p>
+      <button class="go" id="btn-continue" data-ef>Continue</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============================= RESULTS ============================ -->
+<section id="results" class="screen">
+  <div class="res-wrap">
+    <header class="res-head">
+      <div>
+        <h1>Results</h1>
+        <p id="res-meta" class="lede"></p>
+      </div>
+      <div class="res-actions">
+        <button class="go" id="btn-csv">Download CSV</button>
+        <button class="go ghost" id="btn-again">New session</button>
+      </div>
+    </header>
+
+    <div class="cards" id="headline"></div>
+
+    <div class="panel-2">
+      <div class="plot-box">
+        <h3>Movement time vs. Index of Difficulty</h3>
+        <div id="plot"></div>
+        <p class="cap" id="fit-eq"></p>
+      </div>
+
+      <div class="table-box">
+        <h3>Per condition</h3>
+        <div class="scroll"><table id="table"></table></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script type="module" src="js/site.js"></script>
+<script type="module" src="js/fitts.js"></script>
+</body>
+</html>

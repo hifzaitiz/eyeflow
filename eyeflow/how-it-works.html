@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>How it works &mdash; EyeFlow</title>
+<meta name="description" content="Design notes: why EyeFlow tracks head pose instead of gaze, how the One-Euro filter removes jitter without lag, and how dwell and blink are measured against each other." />
+<script>document.documentElement.classList.add("js")</script>
+<link rel="stylesheet" href="css/base.css" />
+<link rel="stylesheet" href="css/docs.css" />
+</head>
+<body>
+
+<nav class="nav">
+  <div class="wrap">
+    <a class="mark" href="index.html"><i></i>EyeFlow</a>
+    <button class="nav-toggle" aria-label="Menu" aria-expanded="false">&#8801;</button>
+    <ul>
+      <li><a href="index.html">Overview</a></li>
+      <li><a href="how-it-works.html" aria-current="page">How it works</a></li>
+      <li><a href="recipe.html">Recipe reader</a></li>
+      <li><a href="lab.html">Test lab</a></li>
+      <li><a href="fitts.html">Measurement</a></li>
+    </ul>
+  </div>
+</nav>
+
+<header class="doc-head">
+  <div class="wrap">
+    <h1>Every decision here was made against something that broke.</h1>
+    <p class="lead">
+      What follows is the reasoning, not the feature list: where the obvious
+      design fails, what replaced it, and what each replacement costs.
+    </p>
+  </div>
+</header>
+
+<div class="doc-layout wrap">
+
+  <aside class="toc">
+    <nav>
+      <ol>
+        <li><a href="#pipeline">The pipeline</a></li>
+        <li><a href="#pose">Head pose, not gaze</a></li>
+        <li><a href="#filter">Jitter without lag</a></li>
+        <li><a href="#snap">Buying width</a></li>
+        <li><a href="#dwell">Two ways to commit</a></li>
+        <li><a href="#theory">What the course supplies</a></li>
+        <li><a href="#study">How it is measured</a></li>
+        <li><a href="#privacy">Privacy</a></li>
+      </ol>
+    </nav>
+  </aside>
+
+  <main class="doc">
+
+    <section id="pipeline">
+      <h2>A frame becomes a selection in five stages.</h2>
+      <p>
+        Each stage is a separate module, so each can be reasoned about
+        &mdash; or replaced &mdash; on its own.
+      </p>
+
+      <div class="pipe" data-rise>
+        <div class="pipe-step">
+          <span class="k">01</span><b>Capture</b>
+          <p>640&times;480 frame, <code>getUserMedia</code></p>
+        </div>
+        <div class="pipe-step">
+          <span class="k">02</span><b>Landmarks</b>
+          <p>468 points, MediaPipe running as WASM</p>
+        </div>
+        <div class="pipe-step">
+          <span class="k">03</span><b>Signal</b>
+          <p>yaw, pitch, and the eye aspect ratio</p>
+        </div>
+        <div class="pipe-step">
+          <span class="k">04</span><b>Smooth and map</b>
+          <p>One-Euro filter, then screen position</p>
+        </div>
+        <div class="pipe-step hot">
+          <span class="k">05</span><b>Decide</b>
+          <p>snap, dwell, blink gate</p>
+        </div>
+      </div>
+
+      <p class="coda">
+        Stages one to three are sensing, and they are somebody else's
+        library. Stage five is the project. Stage four is the bridge that
+        makes stage five possible at all.
+      </p>
+    </section>
+
+    <section id="pose">
+      <h2>Head pose, not gaze.</h2>
+      <p>
+        The obvious design is to track where the eyes are looking. We
+        deliberately did not.
+      </p>
+
+      <div class="compare" data-rise>
+        <div class="col bad">
+          <h4>Iris gaze tracking</h4>
+          <ul>
+            <li>Accurate to only a few centimetres on a consumer webcam</li>
+            <li>Degrades sharply with ambient lighting</li>
+            <li>Breaks when you shift in your chair</li>
+            <li>Eyeglass reflections wreck it</li>
+          </ul>
+        </div>
+        <div class="col good">
+          <h4>Head pose</h4>
+          <ul>
+            <li>Derived from stable facial geometry</li>
+            <li>Holds across lighting and distance</li>
+            <li>Survives posture changes</li>
+            <li>Works with glasses</li>
+          </ul>
+        </div>
+      </div>
+
+      <p>
+        The trade is a little conceptual novelty for a large gain in
+        reliability, and academically it costs nothing. Midas Touch, dwell
+        calibration, feedback design and Fitts's Law analysis apply
+        identically to a head-driven pointer. The eyes are kept for the
+        <em>action</em>, where the signal is binary and far more reliable
+        than a continuous direction estimate.
+      </p>
+
+      <div class="aside">
+        Yaw and pitch come from MediaPipe's 4&times;4 facial transformation
+        matrix rather than hand-measured landmark distances. That is why
+        the pointer stays put as you lean toward the screen and back.
+      </div>
+    </section>
+
+    <section id="filter">
+      <h2>Killing the jitter without adding lag.</h2>
+      <p>
+        Raw landmarks wobble by a few pixels every frame even when you are
+        perfectly still. Smooth that with an ordinary low-pass filter and
+        the wobble goes &mdash; but so does the responsiveness, and the
+        perception-action loop falls apart.
+      </p>
+      <p>
+        The <b>One-Euro filter</b> (Casiez, Roussel and Vogel, CHI 2012)
+        adapts its cutoff to the speed of the signal, so it can be strict
+        and permissive at different moments of the same gesture:
+      </p>
+
+      <div class="tradeoff" data-draw data-rise>
+        <div class="t-row">
+          <span class="t-when">Holding still</span>
+          <div class="t-bar"><i style="width:14%"></i></div>
+          <span class="t-what">cut hard, so no jitter</span>
+        </div>
+        <div class="t-row">
+          <span class="t-when">Moving fast</span>
+          <div class="t-bar"><i style="width:88%"></i></div>
+          <span class="t-what">let it through, so no lag</span>
+        </div>
+      </div>
+
+      <p class="coda">
+        This one file is the difference between a cursor that feels broken
+        and one that feels like yours. A whole week of the schedule goes to
+        tuning its two parameters, and that is not padding.
+      </p>
+    </section>
+
+    <section id="snap">
+      <h2>A head is imprecise, so buy width instead.</h2>
+      <p>
+        Fitts's Law says the time to acquire a target depends on its
+        distance <code>A</code> and its width <code>W</code>:
+      </p>
+
+      <div class="formula">MT = a + b log<sub>2</sub>(A / W + 1)</div>
+
+      <p>
+        Rather than fight for accuracy, EyeFlow spends the other term. The
+        cursor is attracted to the nearest target, with the pull rising as
+        it closes in, which raises <em>effective</em> <code>W</code>
+        without changing what is drawn on screen.
+      </p>
+
+      <div class="gain" data-draw data-rise>
+        <div class="g-row">
+          <span class="lab">Drawn target</span>
+          <div class="g-bar"><i style="width:22%"></i></div>
+          <span class="num">40 px</span>
+        </div>
+        <div class="g-row">
+          <span class="lab">Snap radius</span>
+          <div class="g-bar"><i style="width:67%"></i></div>
+          <span class="num">120 px</span>
+        </div>
+        <div class="g-row">
+          <span class="lab">Effective width</span>
+          <div class="g-bar"><i style="width:100%"></i></div>
+          <span class="num">&asymp;4.5&times;</span>
+        </div>
+      </div>
+
+      <div class="aside warn">
+        <b>And it is a variable, not a feature.</b> Snapping distorts the
+        very thing a Fitts's Law study measures, so the harness can switch
+        it off and records the setting in every row. Whether magnetic
+        snapping measurably increases throughput is a question we can
+        answer with data rather than assert.
+      </div>
+    </section>
+
+    <section id="dwell">
+      <h2>Two ways to say you meant it.</h2>
+      <p>
+        Pointing is only half the problem. The other half is telling the
+        system you <em>meant</em> it, which is the Midas Touch problem.
+        EyeFlow implements two defences and compares them.
+      </p>
+
+      <div class="duo">
+        <div class="duo-card">
+          <h3>Dwell <span class="ms">1000 ms to commit</span></h3>
+          <p>
+            Rest on a target and a radial ring fills over one second. Move
+            away before it completes and the action aborts, with a visible
+            reset so you know nothing happened.
+          </p>
+          <ul>
+            <li>Visible, so you always know what is about to happen</li>
+            <li>Cancellable, which is user control and freedom</li>
+            <li class="cost">Slower, and it punishes resting your gaze</li>
+          </ul>
+        </div>
+
+        <div class="duo-card">
+          <h3>Blink <span class="ms">250 ms minimum closure</span></h3>
+          <p>
+            Only closures longer than 250 ms count, which is above the
+            duration of a typical involuntary blink. Selection fires on
+            re-open, so you see the world again at the instant the action
+            happens.
+          </p>
+          <ul>
+            <li>Faster, and it feels decisive</li>
+            <li>Threshold is calibrated per person, not fixed</li>
+            <li class="cost">More false activations, and glasses make it harder</li>
+          </ul>
+        </div>
+      </div>
+
+      <p class="coda">
+        The expected finding is a clean speed-accuracy trade-off. Measuring
+        it rather than assuming it is the contribution.
+      </p>
+    </section>
+
+    <section id="theory">
+      <h2>Four ideas from the course do real work here.</h2>
+
+      <div class="theory" data-rise>
+        <div class="th">
+          <h4>Fitts's Law<span class="cite">Fitts, 1954</span></h4>
+          <p>
+            Supplies the quantitative framework, and justifies spending
+            screen space on large targets instead of chasing precision.
+          </p>
+        </div>
+        <div class="th">
+          <h4>Midas Touch<span class="cite">Jacob, 1991</span></h4>
+          <p>
+            The reason dwell thresholds and the blink gate exist at all. An
+            always-on input channel needs an explicit commitment step.
+          </p>
+        </div>
+        <div class="th">
+          <h4>Gulf of Evaluation<span class="cite">Norman, 1986</span></h4>
+          <p>
+            Hands-free means no tactile confirmation. The dwell ring exists
+            specifically to narrow that gulf.
+          </p>
+        </div>
+        <div class="th">
+          <h4>Usability heuristics<span class="cite">Nielsen, 1994</span></h4>
+          <p>
+            Visibility of system status, user control and freedom, and error
+            prevention map onto the ring, the abort and the blink threshold
+            respectively.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section id="study">
+      <h2>How it is measured.</h2>
+      <p>
+        A design claim without data is an opinion. The harness runs ISO
+        9241-411 reciprocal tapping: eleven targets in a ring, each
+        selection crossing to the far side.
+      </p>
+
+      <div class="spec" data-rise>
+        <div><span>Conditions</span><b>3 amplitudes x 3 widths = 9</b></div>
+        <div><span>Index of difficulty</span><b>1.6 to 4.0 bits</b></div>
+        <div><span>Order</span><b>Randomised, counterbalanced</b></div>
+        <div><span>Logged</span><b>26 columns per trial, CSV</b></div>
+        <div><span>Reported</span><b>Throughput, R squared, error rate, We</b></div>
+        <div><span>Subjective</span><b>NASA-TLX and SUS</b></div>
+      </div>
+
+      <div class="aside">
+        <b>One measurement decision worth defending.</b> With snapping on,
+        the cursor is pulled to the target centre. Logging the post-snap
+        position would put every selection dead centre, collapse the spread
+        of hits to zero, and make effective width &mdash; and therefore
+        throughput &mdash; meaningless. The harness logs the
+        <b>pre-snap</b> position: where the participant was actually
+        pointing.
+      </div>
+
+      <p style="margin-top:26px">
+        <a class="cta cta-quiet" href="fitts.html">Open the harness</a>
+      </p>
+    </section>
+
+    <section id="privacy">
+      <h2>Privacy.</h2>
+      <p>
+        Asking for camera access is a big ask, so the answer has to be
+        precise rather than reassuring.
+      </p>
+
+      <div class="privacy" data-rise>
+        <div class="pv"><b>No server</b><span>There is nothing to upload to. The whole project is static files.</span></div>
+        <div class="pv"><b>No recording</b><span>Frames go from the video element into WASM memory and are discarded.</span></div>
+        <div class="pv"><b>No transmission</b><span>Inference runs in your browser. Nothing crosses the network.</span></div>
+        <div class="pv"><b>One stored thing</b><span>Your calibration profile, five numbers about your head, in localStorage.</span></div>
+      </div>
+
+      <p class="coda">
+        Whether participants actually <em>believe</em> this is itself a
+        question in the post-study interview. Stating a privacy guarantee
+        and earning trust in it are different problems.
+      </p>
+    </section>
+
+    <div class="doc-close">
+      <h3>Enough theory.</h3>
+      <p>It takes twenty seconds to calibrate.</p>
+      <div class="row">
+        <a class="cta" href="recipe.html">Start the recipe reader</a>
+        <a class="cta cta-quiet" href="lab.html">Open the test lab</a>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<footer class="foot">
+  <div class="wrap">
+    <nav>
+      <a href="index.html">Overview</a>
+      <a href="recipe.html">Recipe reader</a>
+      <a href="lab.html">Test lab</a>
+      <a href="fitts.html">Measurement</a>
+    </nav>
+    <p class="sig">
+      Human-Computer Interaction, semester five<br />
+      Processing happens on your device
+    </p>
+  </div>
+</footer>
+
+<script type="module" src="js/site.js"></script>
+<script type="module" src="js/docs.js"></script>
+</body>
+</html>

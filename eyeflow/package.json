@@ -1,0 +1,15 @@
+{
+  "devDependencies": {
+    "@playwright/test": "^1.66.0"
+  },
+  "name": "eyeflow",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Hands-free web interaction using head pose and deliberate blinks. HCI semester project.",
+  "scripts": {
+    "serve": "python tools/serve.py 5500",
+    "test": "node test/stats.test.mjs && playwright test",
+    "test:unit": "node test/stats.test.mjs",
+    "test:e2e": "playwright test"
+  }
+}

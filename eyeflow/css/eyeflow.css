@@ -1,0 +1,136 @@
+/* ===================================================================
+   eyeflow.css — the shared runtime layer.
+   Anything a page needs in order to be driven hands-free lives here:
+   the cursor, the dwell ring, the calibration overlay, the feedback
+   states. Page-specific styling goes in app.css / recipe.css.
+   =================================================================== */
+
+:root {
+  --ef-copper: #ba6b33;
+  --ef-copper-lt: #e08b4c;
+  --ef-blue: #5fb0e0;
+}
+
+/* The video must stay in the layout (a display:none video stalls in some
+   browsers) but it must never be seen on a page that doesn't show it. */
+.ef-offscreen {
+  position: fixed;
+  width: 2px;
+  height: 2px;
+  opacity: 0;
+  pointer-events: none;
+  left: -10px;
+  top: -10px;
+}
+
+/* ------------------------------------------------------------- cursor -- */
+
+#ef-cursor {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 48px;
+  height: 48px;
+  margin: -24px 0 0 -24px;
+  pointer-events: none; /* never blocks the page underneath */
+  z-index: 9999;
+  opacity: 0;
+  transition: opacity 0.2s;
+  will-change: transform;
+}
+#ef-cursor.is-on { opacity: 1; }
+#ef-cursor.is-lost { opacity: 0.25; }
+
+#ef-cursor svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg); /* ring fills clockwise from 12 o'clock */
+}
+#ef-cursor .ef-ring-bg {
+  fill: rgba(10, 18, 28, 0.3);
+  stroke: rgba(255, 255, 255, 0.3);
+  stroke-width: 2;
+}
+#ef-cursor .ef-ring {
+  fill: none;
+  stroke: var(--ef-copper-lt);
+  stroke-width: 4;
+  stroke-linecap: round;
+  transition: stroke 0.15s;
+  filter: drop-shadow(0 0 4px rgba(224, 139, 76, 0.6));
+}
+#ef-cursor .ef-dot {
+  fill: #fff;
+  transition: fill 0.15s;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.6));
+}
+#ef-cursor.has-target .ef-dot { fill: var(--ef-copper-lt); }
+#ef-cursor[data-mode="blink"] .ef-ring { stroke: var(--ef-blue); }
+
+/* ------------------------------------------------- calibration overlay -- */
+
+.ef-calib {
+  position: fixed;
+  inset: 0;
+  background: #0a121c;
+  z-index: 9998;
+  display: none;
+}
+.ef-calib.is-open { display: block; }
+
+.ef-calib-msg {
+  position: absolute;
+  top: 10%;
+  width: 100%;
+  text-align: center;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  font-size: 20px;
+  font-weight: 300;
+  letter-spacing: 0.03em;
+  color: #e8eef4;
+}
+.ef-calib-step {
+  position: absolute;
+  bottom: 9%;
+  width: 100%;
+  text-align: center;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  font-size: 12px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #90a6bb;
+}
+
+.ef-calib-dot {
+  position: absolute;
+  width: 54px;
+  height: 54px;
+  margin: -27px 0 0 -27px;
+  left: 50%;
+  top: 50%;
+  transition: left 0.45s cubic-bezier(0.3, 0.8, 0.3, 1),
+    top 0.45s cubic-bezier(0.3, 0.8, 0.3, 1);
+}
+.ef-calib-dot .core {
+  position: absolute;
+  inset: 19px;
+  border-radius: 50%;
+  background: var(--ef-copper-lt);
+  box-shadow: 0 0 22px rgba(224, 139, 76, 0.75);
+}
+.ef-calib-dot svg {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-90deg);
+}
+.ef-calib-dot .pr-bg {
+  fill: none;
+  stroke: #23384d;
+  stroke-width: 3;
+}
+.ef-calib-dot .pr {
+  fill: none;
+  stroke: var(--ef-copper-lt);
+  stroke-width: 3;
+  stroke-linecap: round;
+}

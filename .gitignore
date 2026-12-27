@@ -1,0 +1,14 @@
+# Local tooling state — contains session tokens, never commit
+.gstack/
+
+# Dependencies and test artefacts
+node_modules/
+test-results/
+playwright-report/
+
+# Editor and OS cruft
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+.DS_Store

@@ -1,0 +1,302 @@
+/* ===================================================================
+   docs.css - the design notes
+
+   This page is a technical document, so it is set like one: a narrow
+   measure, a ruled margin carrying the section index, and figures that
+   are drawn to scale rather than illustrated.
+   =================================================================== */
+
+/* ------------------------------------------------------------ head -- */
+
+/* The page opens on the same dark band as the landing hero, so the two
+   documentation pages read as one site. */
+.doc-head {
+  position: relative;
+  padding: calc(var(--nav-h) + clamp(44px, 7vw, 86px)) 0 clamp(42px, 5vw, 62px);
+  background:
+    radial-gradient(820px 460px at 72% 8%, rgba(43, 71, 255, 0.26), transparent 62%),
+    linear-gradient(165deg, #0b1124, #080d1a);
+  color: #eaeefb;
+  --fg: #eaeefb;
+  --fg-2: #a9b6d6;
+  --fg-3: #7988ab;
+}
+.doc-head .lead { color: #a9b6d6; }
+.doc-head h1 {
+  font-size: clamp(2.1rem, 5.4vw, 4rem);
+  font-weight: 650;
+  line-height: 1.0;
+  letter-spacing: -0.04em;
+  max-width: 17ch;
+  text-wrap: balance;
+}
+.doc-head .lead { margin-top: 22px; }
+
+/* ---------------------------------------------------------- layout -- */
+
+.doc-layout {
+  display: grid;
+  grid-template-columns: 196px minmax(0, 1fr);
+  gap: clamp(26px, 5vw, 72px);
+  align-items: start;
+  padding-bottom: clamp(40px, 6vw, 80px);
+  border-top: 1px solid var(--line);
+  padding-top: clamp(28px, 4vw, 46px);
+}
+@media (max-width: 900px) { .doc-layout { grid-template-columns: 1fr; } }
+
+/* ---- index of sections, set as a ruled list ------------------------- */
+
+.toc { position: sticky; top: calc(var(--nav-h) + 24px); }
+.toc ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  counter-reset: toc;
+  border-top: 1px solid var(--line);
+}
+.toc a {
+  display: grid;
+  grid-template-columns: 2.2rem 1fr;
+  gap: 4px;
+  padding: 9px 0;
+  font-size: 0.86rem;
+  color: var(--fg-3);
+  border-bottom: 1px solid var(--line);
+  transition: color 0.16s;
+}
+.toc a::before {
+  counter-increment: toc;
+  content: counter(toc, decimal-leading-zero);
+  font-variation-settings: var(--mono-on);
+  font-size: 0.7rem;
+  opacity: 0.7;
+}
+.toc a:hover { color: var(--fg); }
+.toc a.on {
+  color: var(--sig);
+  font-weight: 650;
+  border-bottom-color: var(--sig);
+}
+.toc a.on::before { color: var(--sig); }
+.toc a.on::before { opacity: 1; }
+@media (max-width: 900px) {
+  .toc { position: static; margin-bottom: 20px; }
+  .toc ol { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
+}
+
+/* ----------------------------------------------------------- prose -- */
+
+.doc { max-width: 68ch; }
+.doc section { padding-block: clamp(30px, 4.4vw, 58px); }
+.doc section { position: relative; }
+.doc section + section { border-top: 1px solid var(--line); }
+.doc section + section::after {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 0;
+  width: 72px;
+  height: 3px;
+  background: var(--sig);
+}
+.doc h2 {
+  font-size: clamp(1.4rem, 2.5vw, 2.05rem);
+  font-weight: 600;
+  letter-spacing: -0.032em;
+  max-width: 22ch;
+  text-wrap: balance;
+}
+.doc h3 { font-size: 1.08rem; font-weight: 650; letter-spacing: -0.022em; margin-top: 26px; }
+.doc h2 + p, .doc h3 + p { margin-top: 14px; }
+.doc p { margin-top: 15px; color: var(--fg-2); }
+.doc p em { font-style: normal; color: var(--fg); }
+.doc p b, .doc li b { color: var(--fg); font-weight: 650; }
+.doc code {
+  font-variation-settings: var(--mono-on);
+  font-size: 0.86em;
+  color: var(--fg);
+  background: var(--paper-3);
+  padding: 1px 5px;
+}
+.instrument .doc code { background: var(--panel); }
+
+/* a line that sets a section's conclusion apart without boxing it */
+.coda {
+  margin-top: 22px;
+  padding-left: 18px;
+  border-left: 2px solid var(--sig);
+  color: var(--fg);
+}
+
+/* a point worth defending, kept in the margin voice */
+.aside {
+  margin-top: 24px;
+  padding: 18px 20px;
+  background: var(--paper-2);
+  border-left: 2px solid var(--line-2);
+  font-size: 0.93rem;
+  color: var(--fg-2);
+}
+.instrument .aside { background: var(--panel); }
+.aside.warn { border-left-color: var(--warn); background: var(--warn-wash); }
+
+/* ---- the pipeline: genuinely a sequence, so it is numbered --------- */
+
+.pipe { margin-top: 30px; border-top: 1px solid var(--line); }
+.pipe-step {
+  display: grid;
+  grid-template-columns: 2.4rem minmax(0, 8.5rem) minmax(0, 1fr);
+  gap: 14px;
+  align-items: baseline;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--line);
+}
+.pipe-step .k { font-variation-settings: var(--mono-on); font-size: 0.72rem; color: var(--fg-3); }
+.pipe-step b { font-weight: 650; letter-spacing: -0.02em; }
+.pipe-step p { margin: 0; font-size: 0.88rem; color: var(--fg-2); }
+.pipe-step.hot {
+  background: linear-gradient(90deg, var(--sig-wash), transparent 85%);
+  margin-inline: -12px;
+  padding-inline: 12px;
+  border-left: 3px solid var(--sig);
+}
+.pipe-step.hot .k, .pipe-step.hot p { color: var(--sig-ink); }
+.instrument .pipe-step.hot .k, .instrument .pipe-step.hot p { color: var(--sig-ink); }
+@media (max-width: 620px) {
+  .pipe-step { grid-template-columns: 2.4rem 1fr; }
+  .pipe-step p { grid-column: 2; }
+}
+
+/* ---- two columns of plain comparison ------------------------------- */
+
+.compare { margin-top: 28px; display: grid; grid-template-columns: 1fr 1fr; gap: 0; border-top: 1px solid var(--line); }
+.compare .col { padding: 18px 20px 20px 0; }
+.compare .col + .col { border-left: 1px solid var(--line); padding-left: 24px; }
+.compare h4 { margin: 0 0 10px; font-size: 0.95rem; font-weight: 650; letter-spacing: -0.02em; }
+.compare .bad h4 { color: var(--fg-3); }
+.compare .good h4 { color: var(--ok); }
+.compare .good li::before { background: var(--ok); }
+.compare ul { display: grid; gap: 8px; }
+.compare li { font-size: 0.89rem; color: var(--fg-2); padding-left: 15px; position: relative; }
+.compare li::before { content: ""; position: absolute; left: 0; top: 0.62em; width: 7px; height: 1px; background: var(--line-2); }
+.compare .good li::before { background: var(--sig); }
+@media (max-width: 640px) {
+  .compare { grid-template-columns: 1fr; }
+  .compare .col + .col { border-left: 0; border-top: 1px solid var(--line); padding-left: 0; }
+}
+
+/* ---- the filter trade-off, drawn as two cutoffs -------------------- */
+
+.tradeoff { margin-top: 26px; display: grid; gap: 12px; }
+.t-row { display: grid; grid-template-columns: minmax(0, 8rem) minmax(0, 1fr) minmax(0, 11rem); gap: 14px; align-items: center; }
+.t-row .t-when { font-size: 0.88rem; font-weight: 650; }
+.t-row .t-what { font-size: 0.82rem; color: var(--fg-2); }
+.t-bar { height: 22px; border: 1px solid var(--line-2); background: var(--panel); position: relative; }
+.t-bar i {
+  position: absolute; inset: 0 auto 0 0;
+  background: linear-gradient(90deg, var(--sig-wash), var(--sig));
+  border-right: 3px solid var(--sig);
+}
+@media (max-width: 640px) {
+  .t-row { grid-template-columns: 1fr; gap: 5px; }
+}
+
+/* ---- the Fitts formula, set as the object it is -------------------- */
+
+.formula {
+  margin-top: 24px;
+  padding: 22px 0;
+  border-top: 1px solid var(--line-2);
+  border-bottom: 1px solid var(--line-2);
+  font-variation-settings: var(--mono-on);
+  font-size: clamp(0.95rem, 2vw, 1.25rem);
+  letter-spacing: -0.01em;
+  text-align: center;
+  color: var(--fg);
+}
+
+/* ---- the width gain, to scale -------------------------------------- */
+
+.gain { margin-top: 26px; display: grid; gap: 10px; }
+.g-row { display: grid; grid-template-columns: minmax(0, 8.5rem) minmax(0, 1fr) 4.5rem; gap: 14px; align-items: center; }
+.g-row .lab { font-size: 0.86rem; color: var(--fg-2); }
+.g-row .num { font-variation-settings: var(--mono-on); font-size: 0.8rem; color: var(--fg-2); text-align: right; }
+.g-bar { height: 20px; border: 1px solid var(--line-2); background: var(--panel); position: relative; }
+.g-bar i {
+  position: absolute; inset: 0 auto 0 0;
+  background: linear-gradient(90deg, var(--sig-wash), var(--sig));
+  border-right: 3px solid var(--sig);
+}
+
+/* ---- dwell vs blink ------------------------------------------------ */
+
+.duo { margin-top: 26px; display: grid; gap: 0; border-top: 1px solid var(--line); }
+.duo-card { padding: 22px 0; border-bottom: 1px solid var(--line); }
+.duo-card h3 { margin: 0; display: flex; align-items: baseline; gap: 12px; }
+.duo-card h3 .ms {
+  font-variation-settings: var(--mono-on);
+  font-size: 0.72rem;
+  font-weight: 400;
+  color: var(--fg-3);
+}
+.duo-card > p { margin-top: 10px; }
+.duo-card ul { margin-top: 14px; display: grid; gap: 7px; }
+.duo-card li { font-size: 0.87rem; color: var(--fg-2); padding-left: 15px; position: relative; }
+.duo-card li::before { content: ""; position: absolute; left: 0; top: 0.62em; width: 7px; height: 1px; background: var(--line-2); }
+.duo-card li.cost { color: var(--fg-3); }
+.duo-card li.cost::before { background: var(--warn); }
+.duo-card li::before { background: var(--ok); }
+.duo-card li.cost::before { background: var(--warn); }
+
+/* ---- grounding: four ideas, as a ruled table ----------------------- */
+
+.theory { margin-top: 26px; border-top: 1px solid var(--line); }
+.th {
+  display: grid;
+  grid-template-columns: minmax(0, 13rem) minmax(0, 1fr);
+  gap: 6px clamp(14px, 3vw, 34px);
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+  align-items: baseline;
+}
+.th h4 { margin: 0; font-size: 0.97rem; font-weight: 650; letter-spacing: -0.02em; }
+.th .cite { display: block; font-variation-settings: var(--mono-on); font-size: 0.7rem; font-weight: 400; color: var(--fg-3); margin-top: 3px; }
+.th p { margin: 0; font-size: 0.89rem; }
+@media (max-width: 620px) { .th { grid-template-columns: 1fr; } }
+
+/* ---- study spec, as a reference table ------------------------------ */
+
+.spec { margin-top: 24px; border-top: 1px solid var(--line); }
+.spec div {
+  display: grid;
+  grid-template-columns: minmax(0, 11rem) minmax(0, 1fr);
+  gap: 14px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.89rem;
+}
+.spec span { color: var(--fg-3); }
+.spec b { font-weight: 500; font-variation-settings: var(--mono-on); font-size: 0.86rem; }
+
+/* ---- privacy: four flat statements --------------------------------- */
+
+.privacy { margin-top: 24px; border-top: 1px solid var(--line); }
+.pv {
+  display: grid;
+  grid-template-columns: minmax(0, 10rem) minmax(0, 1fr);
+  gap: 6px 20px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+  align-items: baseline;
+}
+.pv b { font-weight: 650; letter-spacing: -0.02em; }
+.pv span { font-size: 0.89rem; color: var(--fg-2); }
+@media (max-width: 620px) { .pv { grid-template-columns: 1fr; } }
+
+/* ---- closing ------------------------------------------------------- */
+
+.doc-close { margin-top: 40px; padding-top: 30px; border-top: 1px solid var(--line-2); }
+.doc-close h3 { font-size: 1.4rem; font-weight: 650; letter-spacing: -0.03em; }
+.doc-close p { margin-top: 8px; color: var(--fg-2); }
+.doc-close .row { margin-top: 20px; display: flex; gap: 12px; flex-wrap: wrap; }

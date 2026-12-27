@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>EyeFlow — Hands-Free Recipe Reader</title>
+<script>document.documentElement.classList.add("js")</script>
+<link rel="stylesheet" href="css/base.css" />
+<link rel="stylesheet" href="css/eyeflow.css" />
+<link rel="stylesheet" href="css/recipe.css" />
+<link rel="stylesheet" href="css/instrument.css" />
+</head>
+<body class="instrument">
+
+<!-- ============================== GATE ============================== -->
+<section id="gate" class="screen is-active">
+  <nav class="nav">
+    <div class="wrap">
+      <a class="mark" href="index.html"><i></i>EyeFlow</a>
+      <button class="nav-toggle" aria-label="Menu" aria-expanded="false">&#8801;</button>
+      <ul>
+        <li><a href="index.html">Overview</a></li>
+        <li><a href="how-it-works.html">How it works</a></li>
+        <li><a href="recipe.html">Recipe reader</a></li>
+        <li><a href="lab.html">Test lab</a></li>
+        <li><a href="fitts.html">Measurement</a></li>
+      </ul>
+    </div>
+  </nav>
+
+
+  <h1>Eye<span>Flow</span> Kitchen</h1>
+  <p class="lede">Cook with both hands. Move the page with your head.</p>
+
+  <div class="note">
+    <b>Your camera never leaves this device.</b><br />
+    Face tracking runs inside your browser. No video frame is recorded,
+    saved, or sent anywhere — there is no server to send it to.
+  </div>
+
+  <button id="btn-begin" class="big-btn">Enable camera and start cooking</button>
+  <div class="status" id="gate-status"></div>
+  <p class="back"><a href="lab.html">&larr; Back to the test lab</a></p>
+</section>
+
+<!-- ============================= READER ============================= -->
+<section id="reader" class="screen">
+
+  <header class="bar">
+    <div class="title">Chicken Karahi<small>Serves 4 · 40 minutes</small></div>
+
+    <div class="chip"><span class="led" id="led"></span><span id="led-txt">no face</span></div>
+    <div class="chip timer" id="timer-chip"><span id="timer-txt">00:00</span></div>
+
+    <div class="spacer"></div>
+
+    <button class="mini" id="m-mode" data-ef-ignore>Mode: Dwell</button>
+    <button class="mini" id="m-voice" data-ef-ignore>Read aloud: off</button>
+    <button class="mini" id="m-recal" data-ef-ignore>Recalibrate</button>
+    <button class="mini" id="m-pause" data-ef-ignore>Pause</button>
+    <a class="mini exit" href="index.html" data-ef-ignore
+       title="Leave the reader and release the camera">Exit</a>
+  </header>
+
+  <div class="body">
+    <div class="main">
+      <div class="progress" id="progress"></div>
+
+      <div class="scrollable" id="scroller">
+        <div class="step-no" id="step-no">Step 1</div>
+        <h2 class="step-text" id="step-text"></h2>
+        <p class="step-note" id="step-note"></p>
+      </div>
+
+      <div class="upnext" id="upnext"></div>
+    </div>
+
+    <aside class="drawer" id="drawer">
+      <div class="drawer-inner">
+        <h3>Ingredients</h3>
+        <div id="ing-list"></div>
+      </div>
+    </aside>
+  </div>
+
+  <footer class="actions">
+    <button class="act" id="a-back" data-ef>Back<small>previous step</small></button>
+    <button class="act" id="a-ing" data-ef>Ingredients<small id="ing-count">0 of 0 ready</small></button>
+    <button class="act" id="a-timer" data-ef>Timer<small id="timer-sub">no timer here</small></button>
+    <button class="act primary" id="a-next" data-ef>Next<small id="next-sub">step 2 of 8</small></button>
+  </footer>
+</section>
+
+<!-- ============================== DONE ============================== -->
+<section id="done" class="screen">
+  <div class="done-wrap">
+    <div class="tick"></div>
+    <h2>Karahi is ready</h2>
+    <p>You did the whole thing without touching the screen once.</p>
+    <button class="act primary" id="a-restart" data-ef style="max-width:320px">
+      Start again<small>back to step 1</small>
+    </button>
+  </div>
+</section>
+
+<div class="toast" id="toast"></div>
+
+<script type="module" src="js/site.js"></script>
+<script type="module" src="js/recipe.js"></script>
+</body>
+</html>
